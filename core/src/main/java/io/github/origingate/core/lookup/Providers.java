@@ -78,6 +78,8 @@ public final class Providers implements AutoCloseable {
                     settings.ipApi().apiKey(), millis(settings.ipApi().requestTimeoutMillis()), clock, userAgent);
             case "ipinfo": return new IpInfoProvider(http, IpInfoProvider.BASE_URL, settings.ipinfo().token(),
                     millis(settings.ipinfo().requestTimeoutMillis()), clock, userAgent);
+            case "vpndetection": return new VpnDetectionProvider(http, VpnDetectionProvider.BASE_URL, settings.vpndetection().apiKey(),
+                    settings.vpnFrom().contains(name), millis(settings.vpndetection().requestTimeoutMillis()), clock, userAgent);
             case "maxmind": return new MaxMindProvider(settings.maxmind().file(), clock, log);
             default: throw new IllegalArgumentException("Unknown provider " + name);
         }

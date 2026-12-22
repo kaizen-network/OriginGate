@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 (unreleased)
+
+### Added
+
+- Lookup provider `vpndetection` (vpndetection.io) for `country-from` and `vpn-from`. To use it, copy the `lookup.vpndetection` section from the default config. The API key is optional: without one, an answer that has no VPN flag counts as a failed VPN check, so the next provider is asked.
+
 ## 1.2.1 (2026-12-17)
 
 ### Fixed

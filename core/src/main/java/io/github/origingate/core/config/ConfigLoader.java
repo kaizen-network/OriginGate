@@ -14,6 +14,7 @@ import io.github.origingate.core.config.OriginGateConfig.MaxMind;
 import io.github.origingate.core.config.OriginGateConfig.Mysql;
 import io.github.origingate.core.config.OriginGateConfig.NetworkRule;
 import io.github.origingate.core.config.OriginGateConfig.ProxyCheck;
+import io.github.origingate.core.config.OriginGateConfig.VpnDetection;
 import io.github.origingate.core.config.OriginGateConfig.ProxyRule;
 import io.github.origingate.core.config.OriginGateConfig.Rules;
 import io.github.origingate.core.config.OriginGateConfig.Storage;
@@ -111,7 +112,7 @@ public final class ConfigLoader {
 
     private static Lookup lookup(Path root, YamlSection lookup) throws ConfigException {
         lookup.allowOnly("skip-private-addresses", "on-lookup-failure", "wait-millis", "max-lookups-per-minute",
-                "on-budget-exceeded", "country-from", "vpn-from", "proxycheck", "iphub", "ip-api", "ipinfo", "maxmind");
+                "on-budget-exceeded", "country-from", "vpn-from", "proxycheck", "iphub", "ip-api", "ipinfo", "vpndetection", "maxmind");
         // Configs from before the provider lists used proxycheck for everything.
         List<String> countryFrom = lookup.has("country-from") ? providers(lookup, "country-from") : io.github.origingate.core.util.Compat.list("proxycheck");
         List<String> vpnFrom = lookup.has("vpn-from") ? providers(lookup, "vpn-from") : io.github.origingate.core.util.Compat.list("proxycheck");
@@ -127,6 +128,7 @@ public final class ConfigLoader {
         IpHub iphub = wanted(lookup, "iphub", listed) ? iphub(lookup.section("iphub")) : null;
         IpApi ipApi = wanted(lookup, "ip-api", listed) ? ipApi(lookup.section("ip-api")) : null;
         IpInfoLite ipinfo = wanted(lookup, "ipinfo", listed) ? ipinfo(lookup.section("ipinfo")) : null;
+        VpnDetection vpndetection = wanted(lookup, "vpndetection", listed) ? vpndetection(lookup.section("vpndetection")) : null;
         MaxMind maxmind = wanted(lookup, "maxmind", listed) ? maxmind(root, lookup.section("maxmind")) : null;
         if (listed.contains("iphub") && iphub.apiKeys().isEmpty()) {
             throw new ConfigException(lookup.key("iphub.api-keys") + " needs at least one key to use IPHub");
@@ -136,7 +138,8 @@ public final class ConfigLoader {
         }
         FailureMode onFailure = lookup.choice("on-lookup-failure", FailureMode.class);
         return new Lookup(lookup.bool("skip-private-addresses"), onFailure,
-                lookup.integer("wait-millis", 1000, 20000), countryFrom, vpnFrom, proxycheck, iphub, ipApi, ipinfo, maxmind,
+                lookup.integer("wait-millis", 1000, 20000), countryFrom, vpnFrom, proxycheck, iphub, ipApi, ipinfo,
+                vpndetection, maxmind,
                 // Added in 1.1.0. A config from before has no limit, as before.
                 lookup.has("max-lookups-per-minute") ? lookup.integer("max-lookups-per-minute", 0, 100_000) : 0,
                 lookup.has("on-budget-exceeded") ? lookup.choice("on-budget-exceeded", FailureMode.class) : onFailure);
@@ -195,6 +198,13 @@ public final class ConfigLoader {
         String key = ipApi.text("api-key", 0, 64);
         if (!key.matches("[A-Za-z0-9_-]*")) throw new ConfigException(ipApi.key("api-key") + " is not a valid key");
         return new IpApi(key, ipApi.integer("request-timeout-millis", 500, 20000));
+    }
+
+    private static VpnDetection vpndetection(YamlSection vpndetection) throws ConfigException {
+        vpndetection.allowOnly("api-key", "request-timeout-millis");
+        String key = vpndetection.text("api-key", 0, 128);
+        if (!key.matches("[A-Za-z0-9_-]*")) throw new ConfigException(vpndetection.key("api-key") + " is not a valid key");
+        return new VpnDetection(key, vpndetection.integer("request-timeout-millis", 500, 20000));
     }
 
     private static IpInfoLite ipinfo(YamlSection ipinfo) throws ConfigException {

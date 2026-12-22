@@ -78,8 +78,8 @@ class ConfigLoaderTest {
         assertTrue(legacy.rules().denyNetworks().asns().isEmpty());
 
         OriginGateConfig current = TestSupport.config(directory, "lookup.wait-millis", 5000,
-                "lookup.max-lookups-per-minute", TestSupport.REMOVE, "rules.hosting", TestSupport.REMOVE,
-                "rules.deny-networks", TestSupport.REMOVE);
+                "lookup.max-lookups-per-minute", TestSupport.REMOVE, "lookup.vpndetection", TestSupport.REMOVE,
+                "rules.hosting", TestSupport.REMOVE, "rules.deny-networks", TestSupport.REMOVE);
         assertEquals(current, legacy, "apart from the new defaults, the 1.0.0 file reads the same as the current one");
 
         TestSupport.copyResource("/upgrade/messages-1.0.0.yml", directory.resolve("messages.yml"));
@@ -214,6 +214,8 @@ class ConfigLoaderTest {
         assertEquals("Missing setting: lookup.iphub",
                 failure("lookup.vpn-from", List.of("iphub"), "lookup.iphub", TestSupport.REMOVE));
         assertEquals("Unknown setting: lookup.iphub.typo", failure("lookup.iphub.typo", true));
+        assertEquals("", TestSupport.config(directory, "lookup.vpn-from", List.of("vpndetection")).lookup().vpndetection().apiKey());
+        assertEquals("lookup.vpndetection.api-key is not a valid key", failure("lookup.vpndetection.api-key", "not a key"));
         OriginGateConfig config = TestSupport.config(directory, "lookup.country-from", List.of("iphub"),
                 "lookup.vpn-from", List.of("iphub"), "lookup.iphub.api-keys", List.of("abc+/="),
                 "lookup.iphub.request-timeout-millis", 2000);
@@ -239,6 +241,7 @@ class ConfigLoaderTest {
                 "lookup.iphub.api-keys", List.of("secret-iphub"),
                 "lookup.ip-api.api-key", "secret-ipapi",
                 "lookup.ipinfo.token", "secret-ipinfo",
+                "lookup.vpndetection.api-key", "secret-vpndetection",
                 "lookup.maxmind.account-id", 123456, "lookup.maxmind.license-key", "secret_maxmind");
         String text = config.lookup().toString();
         assertFalse(text.contains("secret"), text);

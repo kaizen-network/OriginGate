@@ -10,7 +10,7 @@ OriginGate checks where each player connects from on Bukkit/Spigot/Paper, Bungee
 
 ## Features
 
-- IP data from proxycheck.io, IPHub, ip-api.com, IPinfo, or a local MaxMind GeoLite2 file. You choose which, and can combine them. See [providers](providers.md).
+- IP data from proxycheck.io, IPHub, ip-api.com, IPinfo, VPNDetection, or a local MaxMind GeoLite2 file. You choose which, and can combine them. See [providers](providers.md).
 - Lookups are saved (SQLite, or MySQL/MariaDB), so each IP is looked up at most once every 30 days by default.
 - Every rule is optional. Most have their own bypass permissions; the allow list and deny list, with commands to manage them, cover the rest.
 - Dry-run mode shows what would happen without kicking anyone.

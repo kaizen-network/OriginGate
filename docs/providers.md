@@ -1,6 +1,6 @@
 ---
 title: Lookup providers
-description: Choosing and combining proxycheck.io, IPHub, ip-api.com, IPinfo, and MaxMind GeoLite2.
+description: Choosing and combining proxycheck.io, IPHub, ip-api.com, IPinfo, VPNDetection, and MaxMind GeoLite2.
 order: 6
 ---
 
@@ -21,9 +21,10 @@ The result takes the country, region, and city from the country answer, and the 
 | `iphub` | Web API | Yes | Yes | 1,000 requests per day, key required |
 | `ip-api` | Web API | Yes | Yes | 45 requests per minute, plain HTTP, no commercial use |
 | `ipinfo` | Web API | Yes | No | Lite plan without a limit, token required |
+| `vpndetection` | Web API | Yes | Yes | Country without a key. A free account's key for the VPN flag in every answer |
 | `maxmind` | Local file | Yes | No | Free account and license key |
 
-Only proxycheck.io reports proxies separately from VPNs. The others set only the VPN flag.
+Only proxycheck.io and VPNDetection report proxies separately from VPNs. The others set only the VPN flag.
 
 ## Hosting networks
 
@@ -34,6 +35,7 @@ The `hosting` rule uses the VPN answer, so it needs a provider in `vpn-from` tha
 | `proxycheck` | `network.type` is `Hosting` |
 | `ip-api` | `hosting: true` (OriginGate requests this field since 1.1.0) |
 | `iphub` | No separate flag. `block: 1` covers hosting, proxy, and VPN networks together, and OriginGate counts it as a VPN, so the `vpn` rule already kicks them |
+| `vpndetection` | Not read. `is_hosting` is only in a paid plan's answers |
 | `ipinfo`, `maxmind` | Not available (they have no VPN check either) |
 
 Lookups saved by OriginGate 1.0.0 from ip-api have no hosting flag until they are looked up again after `max-age-days`. Run `origingate cache clear all` to look everyone up again sooner.
@@ -72,6 +74,9 @@ An unknown or wrong key is not refused by the API (it answers `"status": "ok"`),
 | IPHub | `https://v2.api.iphub.info/ip/<ip>`, key in `X-Key` | `countryCode`, `countryName` | `block: 1` (non-residential). `block: 2` is ignored, since IPHub says it may flag innocent users | `isp`, `asn` |
 | ip-api | `http://ip-api.com/json/<ip>`, or `https://pro.ip-api.com/json/<ip>?key=` with a key | `countryCode`, `country`, `regionName`, `city` | `proxy: true` (proxy, VPN, or Tor exit) | `isp`, `org`, `as`, and `hosting` (stored as the network type `Hosting`) |
 | IPinfo Lite | `https://api.ipinfo.io/lite/<ip>?token=` | `country_code`, `country` | | `asn`, `as_name` |
+| [VPNDetection](https://vpndetection.io/?utm_source=github&utm_medium=referral&utm_campaign=integration-origingate) | `https://api.vpndetection.io/<ip>`, key in `X-Api-Key` | `location.country`, `location.country_name` | `is_vpn`. `is_tor` sets the proxy flag, and so do `is_resproxy`, `is_dcproxy`, `is_mobproxy`, `is_ispproxy`, and `is_pubproxy` with a paid plan's key | `asn.name`, `asn.asn` |
+
+Without a key, some VPNDetection answers have no `is_vpn`. When `vpndetection` is in `vpn-from` and nothing else is flagged, OriginGate counts such an answer as failed and asks the next provider, instead of treating the player as clean.
 
 ## MaxMind GeoLite2
 

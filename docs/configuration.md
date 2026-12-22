@@ -22,12 +22,13 @@ Updates keep your file. New settings are not added automatically; compare with t
 | `lookup.max-lookups-per-minute` | `0` | 0 to 100000. Most lookups sent to providers in any 60 seconds, so a wave of bots cannot use up a provider's daily quota. Logins over it are not looked up. `0` means no limit |
 | `lookup.on-budget-exceeded` | not set | `allow` or `deny`, for logins over `max-lookups-per-minute`. Not set: the same as `on-lookup-failure`. See [flood protection](#flood-protection) |
 | `lookup.country-from` | `[proxycheck]` | Providers asked for the country, in order. See [providers](providers.md) |
-| `lookup.vpn-from` | `[proxycheck]` | Providers asked for the VPN check, in order: `proxycheck`, `iphub`, `ip-api`. `[]` for none; then the `vpn` and `proxy` rules must be off, and lookups are kept in memory only |
+| `lookup.vpn-from` | `[proxycheck]` | Providers asked for the VPN check, in order: `proxycheck`, `iphub`, `ip-api`, `vpndetection`. `[]` for none; then the `vpn` and `proxy` rules must be off, and lookups are kept in memory only |
 | `lookup.proxycheck.base-url` | `https://proxycheck.io/v3/` | Change only for testing |
 | `lookup.proxycheck.api-keys` | `[]` | Up to 32 keys, used in turn |
 | `lookup.iphub.api-keys` | `[]` | Up to 32 keys, used in turn. At least one when IPHub is listed |
 | `lookup.ip-api.api-key` | `""` | Pro key. Empty uses the free service (plain HTTP, no commercial use) |
 | `lookup.ipinfo.token` | `""` | Needed when IPinfo is listed |
+| `lookup.vpndetection.api-key` | `""` | Empty works, but some answers then have no VPN flag. See [other web providers](providers.md#other-web-providers) |
 | `lookup.*.request-timeout-millis` | `3500` | 500 to 20000, per request, for each web provider |
 | `lookup.maxmind.file` | `data/GeoLite2-Country.mmdb` | Inside the plugin folder |
 | `lookup.maxmind.edition` | `GeoLite2-Country` | `GeoLite2-Country` or `GeoLite2-City`, for downloads |
@@ -80,7 +81,7 @@ A failed post never affects logins. The first failure logs one warning, without 
 
 ## Examples
 
-Each example shows only the settings that change. Each provider block needs all of its settings, so if your `config.yml` is from before these settings existed, copy the `iphub`, `ip-api`, `ipinfo`, and `maxmind` blocks from the default config first.
+Each example shows only the settings that change. Each provider block needs all of its settings, so if your `config.yml` is from before these settings existed, copy the `iphub`, `ip-api`, `ipinfo`, `vpndetection`, and `maxmind` blocks from the default config first.
 
 ### Allow only some countries
 

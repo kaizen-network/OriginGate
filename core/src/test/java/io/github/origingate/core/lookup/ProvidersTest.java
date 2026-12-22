@@ -43,6 +43,11 @@ class ProvidersTest {
         assertEquals("country from maxmind, proxycheck | vpn from proxycheck, iphub", started.chain().describe());
     }
 
+    @Test void vpnDetectionIsBuiltForEitherList() throws Exception {
+        Providers started = start("lookup.country-from", List.of("vpndetection"), "lookup.vpn-from", List.of("proxycheck", "vpndetection"));
+        assertEquals("country from vpndetection | vpn from proxycheck, vpndetection", started.chain().describe());
+    }
+
     @Test void placedMaxMindFileIsUsedAndAnOldOneIsReported() throws Exception {
         TestSupport.copyResource("/maxmind/GeoLite2-Country-Test.mmdb", directory.resolve("data/GeoLite2-Country.mmdb"));
         Providers started = start("lookup.country-from", List.of("maxmind"), "lookup.vpn-from", List.of(),

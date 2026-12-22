@@ -120,12 +120,13 @@ public final class OriginGateConfig {
         private final IpHub iphub;
         private final IpApi ipApi;
         private final IpInfoLite ipinfo;
+        private final VpnDetection vpndetection;
         private final MaxMind maxmind;
         private final int maxLookupsPerMinute;
         private final FailureMode onBudgetExceeded;
 
         /** {@code maxLookupsPerMinute} 0 means no limit. {@code onBudgetExceeded} is {@code onFailure} when not set. */
-        public Lookup(boolean skipPrivateAddresses, FailureMode onFailure, int waitMillis, List<String> countryFrom, List<String> vpnFrom, ProxyCheck proxycheck, IpHub iphub, IpApi ipApi, IpInfoLite ipinfo, MaxMind maxmind, int maxLookupsPerMinute, FailureMode onBudgetExceeded) {
+        public Lookup(boolean skipPrivateAddresses, FailureMode onFailure, int waitMillis, List<String> countryFrom, List<String> vpnFrom, ProxyCheck proxycheck, IpHub iphub, IpApi ipApi, IpInfoLite ipinfo, VpnDetection vpndetection, MaxMind maxmind, int maxLookupsPerMinute, FailureMode onBudgetExceeded) {
             this.skipPrivateAddresses = skipPrivateAddresses;
             this.onFailure = onFailure;
             this.waitMillis = waitMillis;
@@ -135,6 +136,7 @@ public final class OriginGateConfig {
             this.iphub = iphub;
             this.ipApi = ipApi;
             this.ipinfo = ipinfo;
+            this.vpndetection = vpndetection;
             this.maxmind = maxmind;
             this.maxLookupsPerMinute = maxLookupsPerMinute;
             this.onBudgetExceeded = onBudgetExceeded;
@@ -149,6 +151,7 @@ public final class OriginGateConfig {
         public IpHub iphub() { return iphub; }
         public IpApi ipApi() { return ipApi; }
         public IpInfoLite ipinfo() { return ipinfo; }
+        public VpnDetection vpndetection() { return vpndetection; }
         public MaxMind maxmind() { return maxmind; }
         public int maxLookupsPerMinute() { return maxLookupsPerMinute; }
         public FailureMode onBudgetExceeded() { return onBudgetExceeded; }
@@ -166,16 +169,17 @@ public final class OriginGateConfig {
                 && java.util.Objects.equals(iphub, that.iphub)
                 && java.util.Objects.equals(ipApi, that.ipApi)
                 && java.util.Objects.equals(ipinfo, that.ipinfo)
+                && java.util.Objects.equals(vpndetection, that.vpndetection)
                 && java.util.Objects.equals(maxmind, that.maxmind)
                 && maxLookupsPerMinute == that.maxLookupsPerMinute
                 && onBudgetExceeded == that.onBudgetExceeded;
         }
-        @Override public int hashCode() { return java.util.Objects.hash(skipPrivateAddresses, onFailure, waitMillis, countryFrom, vpnFrom, proxycheck, iphub, ipApi, ipinfo, maxmind, maxLookupsPerMinute, onBudgetExceeded); }
-        @Override public String toString() { return "Lookup[" + "skipPrivateAddresses=" + skipPrivateAddresses + ", " + "onFailure=" + onFailure + ", " + "waitMillis=" + waitMillis + ", " + "countryFrom=" + countryFrom + ", " + "vpnFrom=" + vpnFrom + ", " + "proxycheck=" + proxycheck + ", " + "iphub=" + iphub + ", " + "ipApi=" + ipApi + ", " + "ipinfo=" + ipinfo + ", " + "maxmind=" + maxmind + ", " + "maxLookupsPerMinute=" + maxLookupsPerMinute + ", " + "onBudgetExceeded=" + onBudgetExceeded + "]"; }
+        @Override public int hashCode() { return java.util.Objects.hash(skipPrivateAddresses, onFailure, waitMillis, countryFrom, vpnFrom, proxycheck, iphub, ipApi, ipinfo, vpndetection, maxmind, maxLookupsPerMinute, onBudgetExceeded); }
+        @Override public String toString() { return "Lookup[" + "skipPrivateAddresses=" + skipPrivateAddresses + ", " + "onFailure=" + onFailure + ", " + "waitMillis=" + waitMillis + ", " + "countryFrom=" + countryFrom + ", " + "vpnFrom=" + vpnFrom + ", " + "proxycheck=" + proxycheck + ", " + "iphub=" + iphub + ", " + "ipApi=" + ipApi + ", " + "ipinfo=" + ipinfo + ", " + "vpndetection=" + vpndetection + ", " + "maxmind=" + maxmind + ", " + "maxLookupsPerMinute=" + maxLookupsPerMinute + ", " + "onBudgetExceeded=" + onBudgetExceeded + "]"; }
 
-        public static final List<String> PROVIDERS = io.github.origingate.core.util.Compat.list("proxycheck", "iphub", "ip-api", "ipinfo", "maxmind");
+        public static final List<String> PROVIDERS = io.github.origingate.core.util.Compat.list("proxycheck", "iphub", "ip-api", "ipinfo", "vpndetection", "maxmind");
         /** Providers whose free data has a VPN check. */
-        public static final List<String> VPN_PROVIDERS = io.github.origingate.core.util.Compat.list("proxycheck", "iphub", "ip-api");
+        public static final List<String> VPN_PROVIDERS = io.github.origingate.core.util.Compat.list("proxycheck", "iphub", "ip-api", "vpndetection");
 
         /** Every provider in either list, each once, country-from first. */
         public List<String> inUse() {
@@ -195,6 +199,7 @@ public final class OriginGateConfig {
             if (uses("iphub")) longest = Math.max(longest, iphub.requestTimeoutMillis());
             if (uses("ip-api")) longest = Math.max(longest, ipApi.requestTimeoutMillis());
             if (uses("ipinfo")) longest = Math.max(longest, ipinfo.requestTimeoutMillis());
+            if (uses("vpndetection")) longest = Math.max(longest, vpndetection.requestTimeoutMillis());
             return longest;
         }
     }
@@ -278,6 +283,31 @@ public final class OriginGateConfig {
         public boolean pro() { return !apiKey.isEmpty(); }
 
         @Override public String toString() { return "IpApi[" + (pro() ? "pro" : "free") + "]"; }
+    }
+
+    /** {@code apiKey} may be empty; some answers then have no VPN flag. */
+    public static final class VpnDetection {
+        private final String apiKey;
+        private final int requestTimeoutMillis;
+
+        public VpnDetection(String apiKey, int requestTimeoutMillis) {
+            this.apiKey = apiKey;
+            this.requestTimeoutMillis = requestTimeoutMillis;
+        }
+
+        public String apiKey() { return apiKey; }
+        public int requestTimeoutMillis() { return requestTimeoutMillis; }
+
+        @Override public boolean equals(Object other) {
+            if (this == other) return true;
+            if (!(other instanceof VpnDetection)) return false;
+            VpnDetection that = (VpnDetection) other;
+            return java.util.Objects.equals(apiKey, that.apiKey)
+                && java.util.Objects.equals(requestTimeoutMillis, that.requestTimeoutMillis);
+        }
+        @Override public int hashCode() { return java.util.Objects.hash(apiKey, requestTimeoutMillis); }
+
+        @Override public String toString() { return "VpnDetection[" + (apiKey.isEmpty() ? "no key" : "key configured") + "]"; }
     }
 
     public static final class IpInfoLite {

@@ -30,9 +30,10 @@ lookup:
   # deny turns away new, unchecked addresses during a flood; addresses looked up within max-age-days are not affected.
   # on-budget-exceeded: deny
   # Providers asked for the country, in order. When one fails, the next one is asked.
-  # Any of: proxycheck, iphub, ip-api, ipinfo, maxmind.
+  # Any of: proxycheck, iphub, ip-api, ipinfo, vpndetection, maxmind.
   country-from: [proxycheck]
-  # Providers asked whether the IP is a VPN or proxy, in order. Any of: proxycheck, iphub, ip-api.
+  # Providers asked whether the IP is a VPN or proxy, in order.
+  # Any of: proxycheck, iphub, ip-api, vpndetection.
   # A provider already asked for the country is not asked again.
   # Leave empty ([]) for no VPN check; then the vpn and proxy rules below must be disabled, and lookups are not saved.
   vpn-from: [proxycheck]
@@ -55,6 +56,11 @@ lookup:
   ipinfo:
     # Your IPinfo token (ipinfo.io). Needed to use IPinfo. The free Lite plan gives the country only, no VPN check.
     token: ""
+    request-timeout-millis: 3500
+  vpndetection:
+    # Your VPNDetection API key (vpndetection.io). Works without one, but some answers then have no VPN flag, which
+    # counts as a failed VPN check. A free key has it in every answer.
+    api-key: ""
     request-timeout-millis: 3500
   maxmind:
     # MaxMind GeoLite2 database file, inside the plugin folder. Gives the country only, no VPN check.
